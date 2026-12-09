@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "product": "coupler",
+  "service": "coupler",
+  "owner": "coupler",
+  "coverage": "partial",
+  "source_revision": "f8e8616812ced4c6196c8c5ffc46e0bf46714ff6",
+  "observed_at": "2026-12-09T13:18:26+00:00",
+  "capabilities": [
+    {
+      "id": "tool-directory",
+      "label": "Consultar las herramientas disponibles",
+      "job": "Enumerar las herramientas cargadas por el servidor MCP.",
+      "audience": "platform_users",
+      "lifecycle": "implemented",
+      "evidence_url": "https://github.com/madfam-org/coupler/blob/f8e8616812ced4c6196c8c5ffc46e0bf46714ff6/packages/mcp-server/server.py",
+      "surfaces": [
+        {
+          "kind": "mcp",
+          "entry": "tools/list",
+          "action": "read",
+          "access": "configured_client",
+          "observed": "source_reviewed",
+          "evidence_url": "https://github.com/madfam-org/coupler/blob/f8e8616812ced4c6196c8c5ffc46e0bf46714ff6/packages/mcp-server/server.py"
+        }
+      ],
+      "offers": []
+    }
+  ]
+}
