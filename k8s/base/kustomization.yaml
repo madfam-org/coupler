@@ -5,7 +5,6 @@ resources:
   - coupler-gateway-secrets.yaml
   - gateway.yaml
   - landing.yaml
-  - signature-policyexception.yaml
   - network-policies.yaml
 
 images:
