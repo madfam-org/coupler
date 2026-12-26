@@ -24,35 +24,46 @@ Retry semantics: nauta 5xx → coupler answers Zoom 5xx (Zoom retries, event
 survives an outage). Nauta 4xx → coupler answers 200 `refused_downstream`
 (a permanent refusal must not become a retry storm) and logs loudly.
 
-## Operator setup (one-time)
+## Operator setup
 
-> **ORDER MATTERS — vault first, merge second.** External Secrets Operator
-> fails the WHOLE `coupler-gateway-secrets` object if a single referenced
-> property is missing from vault (nauta learned this as the N4 all-or-nothing
-> lesson). Write both vault properties (step 3) BEFORE merging the PR that
-> references them; the existing secret survives (`deletionPolicy: Retain`)
-> but refreshes stop until the properties exist. The same rule governs
-> nauta's `COUPLER_SERVICE_TOKEN`: its ExternalSecret line ships as a
-> follow-up AFTER the vault write, and until then nauta's ingest route
-> answers 503 by design.
+The base projects only the Janua service token. Both overlays omit the Zoom
+component by default. The gateway's optional environment references let the
+pod start without a trigger. They do **not** make an ExternalSecret property
+optional. If one referenced property is absent, ESO stops refreshing the
+whole projection, including the Janua token.
 
+1. Prepare the Zoom Marketplace app and a disabled webhook subscription for
+   `meeting.ended` at `https://coupler-api.madfam.io/v1/triggers/zoom`.
+   Keep the subscription disabled through the following checks.
+2. Use approved Enclii secret intake to store the app's webhook secret as
+   `secret/coupler` property `zoom_webhook_secret_token`. Provision a shared
+   service token through intake for Coupler's `nauta_service_token` and
+   Nauta's `COUPLER_SERVICE_TOKEN`. If a required intake target is unavailable,
+   stop and request its registration. Never put values in Git or PRs.
+3. Verify Nauta's projection and deployment first. Check
+   `enclii secrets intake coupler-key-presence --json` with an authorized
+   operator profile. Both flags must be true. The check reports key names
+   only. Confirm the correct app and token pairing with the custodian.
+4. Add this to the chosen overlay's `kustomization.yaml` in a reviewed change.
+   Enable each environment separately. Update the default expectation in
+   the projection test for that overlay and retain coverage of both modes.
 
-1. **Zoom Marketplace app** — [marketplace.zoom.us](https://marketplace.zoom.us)
-   → Develop → Build App → **Server-to-Server OAuth** (any name, e.g.
-   `madfam-coupler-triggers`). No scopes are needed for webhooks alone.
-2. **Event subscription** — in the app's *Feature* → *Event Subscriptions*:
-   - Add subscription, method **Webhook**.
-   - Endpoint URL: `https://coupler-api.madfam.io/v1/triggers/zoom`
-   - Events: **End Meeting** (`meeting.ended`).
-   - Copy the app's **Secret Token** (Feature page).
-3. **Vault** — write the two properties the ExternalSecret reads
-   (`secret/coupler`): `zoom_webhook_secret_token` (from step 2) and
-   `nauta_service_token` (mint: `openssl rand -hex 32`).
-4. **Nauta side** — set the SAME `nauta_service_token` value as
-   `COUPLER_SERVICE_TOKEN` in nauta's secret store. Both routes fail closed
-   until their secret exists.
-5. Back in Zoom, press **Validate** on the endpoint — the gateway answers the
-   `endpoint.url_validation` challenge once its secret is deployed.
+   ```yaml
+   components:
+     - ../../components/zoom-trigger
+   ```
+
+5. Run `python3 scripts/test-zoom-projection.py` with Kustomize and PyYAML
+   installed. After deployment, verify a new Ready refresh with three entries
+   using `enclii ops secrets external coupler-gateway-secrets -n coupler --json`.
+   Roll the gateway through Enclii to pick up the new environment. Validate
+   the Zoom endpoint and confirm a test delivery reaches the draft inbox
+   exactly once before enabling the subscription.
+
+To disable, pause the Zoom subscription first. Remove the component from
+the overlay, wait for a successful one-entry refresh and roll the gateway.
+Verify that the trigger returns 503 and the gateway remains healthy before
+retiring any credentials.
 
 ## Failure doctrine
 

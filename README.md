@@ -11,16 +11,16 @@
 
 ## Status
 
-**Phase 2 — Live execute** (GitHub + Slack via Janua delegation) **+ first
-trigger** (Zoom → nauta time drafts; see [docs/TRIGGERS_ZOOM.md](docs/TRIGGERS_ZOOM.md))
+**Phase 2 — Live execute** (GitHub + Slack via Janua delegation) and an
+[optional Zoom trigger](docs/TRIGGERS_ZOOM.md) for Nauta time drafts.
 
 - Gateway with JWKS auth, Janua delegation client, connector executor
 - MCP server + TypeScript SDK
 - Janua `ConnectedAccount` API (P1)
 - Selva `CouplerToolBackend` (P3a, feature-flagged)
 - Triggers: `/v1/triggers/zoom` — provider-signature auth outside the JWT
-  middleware, meeting.ended relayed as draft time entries to nauta (D15:
-  machines get an inbox, not a pen)
+  middleware. The default overlays leave it disabled. Once configured,
+  `meeting.ended` sends a draft to Nauta for human review.
 
 **Next:** Enclii onboard, worker JWT wiring (P3b), Selva P4 SaaS refactor,
 more trigger sources on the same lane.

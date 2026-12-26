@@ -71,3 +71,8 @@ jobs:
           cp k8s/overlays/staging/kustomization.yaml /tmp/k.yaml
           python3 scripts/patch-kustomize-digest.py /tmp/k.yaml ghcr.io/madfam-org/coupler-landing sha256:abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789
           grep abcdef /tmp/k.yaml
+      - name: Test gateway secret projections with and without Zoom
+        run: |
+          GOBIN="$RUNNER_TEMP/bin" go install sigs.k8s.io/kustomize/kustomize/v5@v5.8.1
+          python3 -m pip install --target "$RUNNER_TEMP/python" PyYAML==6.0.3
+          PATH="$RUNNER_TEMP/bin:$PATH" PYTHONPATH="$RUNNER_TEMP/python" python3 scripts/test-zoom-projection.py

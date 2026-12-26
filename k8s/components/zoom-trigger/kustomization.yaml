@@ -1,0 +1,31 @@
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+
+# Enable only after both properties exist. ESO refreshes the whole projection.
+patches:
+  - target:
+      group: external-secrets.io
+      kind: ExternalSecret
+      name: coupler-gateway-secrets
+      namespace: coupler
+    patch: |-
+      - op: add
+        path: /spec/data/-
+        value:
+          secretKey: zoom-webhook-secret-token
+          remoteRef:
+            key: secret/coupler
+            property: zoom_webhook_secret_token
+            conversionStrategy: Default
+            decodingStrategy: None
+            metadataPolicy: None
+      - op: add
+        path: /spec/data/-
+        value:
+          secretKey: nauta-service-token
+          remoteRef:
+            key: secret/coupler
+            property: nauta_service_token
+            conversionStrategy: Default
+            decodingStrategy: None
+            metadataPolicy: None
