@@ -7,7 +7,7 @@ resources:
 images:
   - name: ghcr.io/madfam-org/coupler-gateway
     newName: ghcr.io/madfam-org/coupler-gateway
-    digest: sha256:220f3bb83e3bd00c410899977f4d9b50b2c149c310dba004bb5b2311ecc3ad54
+    digest: sha256:829aaeab3dcfde54d89ee2f94464d0252c78cd222a45eb4b451478f3ff3ccad8
   - name: ghcr.io/madfam-org/coupler-landing
     newName: ghcr.io/madfam-org/coupler-landing
-    digest: sha256:08ec9c4f065ac22232a2f4d3013b512800a84c8e89e3345bd374114442fed589
+    digest: sha256:3bf8844042d7bd9d052296e45c3dd4a1831e21d0071dad82d175ac027a8c342f
