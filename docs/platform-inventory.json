@@ -4,16 +4,16 @@
   "service": "coupler",
   "owner": "coupler",
   "coverage": "partial",
-  "source_revision": "f8e8616812ced4c6196c8c5ffc46e0bf46714ff6",
-  "observed_at": "2026-12-09T13:18:26+00:00",
+  "source_revision": "d2810775865891c97e99c863241414ffd790ac82",
+  "observed_at": "2026-12-28T07:44:29+00:00",
   "capabilities": [
     {
       "id": "tool-directory",
       "label": "Consultar las herramientas disponibles",
-      "job": "Enumerar las herramientas cargadas por el servidor MCP.",
-      "audience": "platform_users",
+      "job": "Enumerar las herramientas del catálogo cargado y consultar sus descripciones. La presencia de una herramienta no autoriza su ejecución.",
+      "audience": "developer",
       "lifecycle": "implemented",
-      "evidence_url": "https://github.com/madfam-org/coupler/blob/f8e8616812ced4c6196c8c5ffc46e0bf46714ff6/packages/mcp-server/server.py",
+      "evidence_url": "https://github.com/madfam-org/coupler/blob/d2810775865891c97e99c863241414ffd790ac82/packages/mcp-server/server.py#L31-L68",
       "surfaces": [
         {
           "kind": "mcp",
@@ -21,7 +21,110 @@
           "action": "read",
           "access": "configured_client",
           "observed": "source_reviewed",
-          "evidence_url": "https://github.com/madfam-org/coupler/blob/f8e8616812ced4c6196c8c5ffc46e0bf46714ff6/packages/mcp-server/server.py"
+          "evidence_url": "https://github.com/madfam-org/coupler/blob/d2810775865891c97e99c863241414ffd790ac82/packages/mcp-server/server.py#L166-L183",
+          "server": "coupler-mcp",
+          "transport": "stdio",
+          "setup": "El cliente consulta la pasarela. Si no está disponible, puede usar los manifiestos locales."
+        },
+        {
+          "kind": "api",
+          "entry": "GET /v1/tools",
+          "action": "read",
+          "access": "authorized_caller",
+          "observed": "source_reviewed",
+          "evidence_url": "https://github.com/madfam-org/coupler/blob/d2810775865891c97e99c863241414ffd790ac82/apps/gateway/internal/server/server.go#L52-L55",
+          "fields": [
+            "tools",
+            "count"
+          ]
+        },
+        {
+          "kind": "sdk",
+          "entry": "CouplerClient.listTools()",
+          "action": "read",
+          "access": "local_sdk",
+          "observed": "source_reviewed",
+          "evidence_url": "https://github.com/madfam-org/coupler/blob/d2810775865891c97e99c863241414ffd790ac82/packages/sdk-typescript/src/index.ts#L28-L35",
+          "setup": "Requiere el cliente TypeScript configurado para una pasarela a la que se tenga acceso."
+        }
+      ],
+      "offers": []
+    },
+    {
+      "id": "tool-search",
+      "label": "Buscar una herramienta",
+      "job": "Encontrar herramientas por nombre o descripción. La pasarela también busca por conector. La búsqueda local depende de los campos que se hayan cargado.",
+      "audience": "developer",
+      "lifecycle": "implemented",
+      "evidence_url": "https://github.com/madfam-org/coupler/blob/d2810775865891c97e99c863241414ffd790ac82/apps/gateway/internal/registry/registry.go#L81-L95",
+      "surfaces": [
+        {
+          "kind": "mcp",
+          "entry": "coupler_search_tools",
+          "action": "read",
+          "access": "configured_client",
+          "observed": "source_reviewed",
+          "evidence_url": "https://github.com/madfam-org/coupler/blob/d2810775865891c97e99c863241414ffd790ac82/packages/mcp-server/server.py#L104-L122",
+          "server": "coupler-mcp",
+          "transport": "stdio",
+          "setup": "El cliente consulta la pasarela. Si no está disponible, puede usar los manifiestos locales."
+        },
+        {
+          "kind": "api",
+          "entry": "GET /v1/tools/search?q={texto}",
+          "action": "read",
+          "access": "authorized_caller",
+          "observed": "source_reviewed",
+          "evidence_url": "https://github.com/madfam-org/coupler/blob/d2810775865891c97e99c863241414ffd790ac82/apps/gateway/internal/server/server.go#L57-L61",
+          "fields": [
+            "query",
+            "tools",
+            "count"
+          ]
+        },
+        {
+          "kind": "sdk",
+          "entry": "CouplerClient.searchTools(query)",
+          "action": "read",
+          "access": "local_sdk",
+          "observed": "source_reviewed",
+          "evidence_url": "https://github.com/madfam-org/coupler/blob/d2810775865891c97e99c863241414ffd790ac82/packages/sdk-typescript/src/index.ts#L37-L41",
+          "setup": "Requiere el cliente TypeScript configurado para una pasarela a la que se tenga acceso."
+        }
+      ],
+      "offers": []
+    },
+    {
+      "id": "tool-plan",
+      "label": "Revisar una llamada sin ejecutar la herramienta",
+      "job": "Solicitar a la pasarela una vista previa del conector y los argumentos de una herramienta registrada con la simulación explícita. La revisión no comprueba el resultado del proveedor.",
+      "audience": "developer",
+      "lifecycle": "conditional",
+      "evidence_url": "https://github.com/madfam-org/coupler/blob/d2810775865891c97e99c863241414ffd790ac82/apps/gateway/internal/server/server.go#L82-L100",
+      "surfaces": [
+        {
+          "kind": "api",
+          "entry": "POST /v1/tools/execute",
+          "action": "run",
+          "access": "authorized_caller",
+          "observed": "source_reviewed",
+          "evidence_url": "https://github.com/madfam-org/coupler/blob/d2810775865891c97e99c863241414ffd790ac82/apps/gateway/internal/server/server.go#L63-L100",
+          "setup": "Para esta vista previa, indicar dry_run=true de forma explícita. Omitirlo no solicita una simulación.",
+          "fields": [
+            "dry_run",
+            "tool",
+            "connector",
+            "plan"
+          ]
+        },
+        {
+          "kind": "sdk",
+          "entry": "CouplerClient.execute({ tool, arguments, dry_run: true })",
+          "action": "run",
+          "access": "local_sdk",
+          "observed": "source_reviewed",
+          "evidence_url": "https://github.com/madfam-org/coupler/blob/d2810775865891c97e99c863241414ffd790ac82/packages/sdk-typescript/src/index.ts#L43-L50",
+          "setup": "Usar el cliente TypeScript con acceso a la pasarela y mantener dry_run en true."
         }
       ],
       "offers": []
